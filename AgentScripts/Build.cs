@@ -440,7 +440,12 @@ public static class Build
         ice.SetFloat("_Blend", 0);
         ice.SetFloat("_ReceiveShadows", 1);
         Finish(ice);
-        Finish(LitMat("IceDeep", Hex("5A86CF"), 0.2f));
+        // The bottom must not receive the character's shadow: seen through
+        // the ice it floats as a dark blob away from the feet. URP reads this
+        // from the material, not from MeshRenderer.receiveShadows.
+        var deep = LitMat("IceDeep", Hex("5A86CF"), 0.2f);
+        deep.SetFloat("_ReceiveShadows", 0);
+        Finish(deep);
 
         // Coin
         var front = LitMat("CoinFront", Color.white, 0.55f);
@@ -1003,7 +1008,6 @@ public static class Shots
         ice.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         var deep = global::Build.Floor(s.transform, "IceDeep", 60);
         deep.localPosition = new Vector3(0, -1.4f, 0);
-        deep.GetComponent<MeshRenderer>().receiveShadows = false;
         deep.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
 
         var cam = NewCamera(s.transform, "Camera", 32);

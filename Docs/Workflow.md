@@ -123,6 +123,8 @@ python3 AgentScripts/align.py References/narration
 - **Hi-Z マーチング**: 反射の縁に毛羽立った縦筋が出ました。Linear（256 ステップ）にすると目立たなくなります。
 - **平面反射のカリング**: 反射行列で三角形の向きが逆になります。投影行列を左右反転して向きを戻し、鏡のシェーダーも同じ行列で引いています（`GL.invertCulling` は不要）。
 - **環境光の切り替え**: Trilight の色を設定すると、Unity は環境光プローブをその場で計算し直します。ショットごとに `SceneLook.Apply` で切り替えて問題ありません。
+- **影を受けるかどうかはマテリアルで**: URP では `MeshRenderer.receiveShadows` が効きません。Lit マテリアルの `_ReceiveShadows`（キーワード `_RECEIVE_SHADOWS_OFF`）で切り替えます。
+- **プレビューのキャッシュ**: `ViewRenderer` は同じ時刻・同じサイズなら描き直しません。シーンやマテリアルを Editor 上で変えて同じ時刻を見比べるときは、いったん別の時刻を描いてから戻してください（`Build.All` のあとはシーンが作り直されるので不要）。
 - **反転コピーの照明**: スケール y = −1 のコピーは法線も反転するので、光の当たり方は本物の鏡像とは逆になります。氷越しに見る程度なら目立ちません。
 - **Edit Mode での画面サイズ**: `Handles.GetMainGameViewSize()` を使っています（参照プロジェクトと同じ）。
 - **ヘッドレス Chrome**: `--user-data-dir` を指定しないと終わらないことがあります。
