@@ -1,33 +1,36 @@
 # Forced alignment of caption segments against the narration clips.
-# Synthesizes each segment with macOS `say` (Kyoko), then aligns the
+# Synthesizes each segment with macOS `say` (Yuna), then aligns the
 # synthesized reference to the narration with MFCC + DTW and prints the
 # boundary times (seconds from the start of each clip).
 #
 # Usage: python3 AgentScripts/align.py References/narration
 # Edit SEGS when captions or narration change. Segments are spoken text
-# (write "Unity" as "ユニティ" etc.); boundaries are printed between them.
+# (write "Unity" as "유니티" and numbers in words); boundaries are printed
+# between them.
 import subprocess, wave, sys, os, tempfile, numpy as np
 from scipy.signal import stft
 from scipy.fft import dct
 
 SR = 24000
+VOICE = 'Yuna'  # macOS Korean voice (the Japanese version used Kyoko)
+RATE = sys.argv[2] if len(sys.argv) > 2 else '230'
 HOP = 0.01
 OUT = tempfile.mkdtemp(prefix='align_')
 NARR = sys.argv[1]
 
 SEGS = {
- '01': ["反射表現は", "ゲームグラフィックスにおける", "最大のテーマのひとつです"],
- '02': ["古典的なアプローチとしては", "反転したオブジェクトを配置する", "というものがあります"],
- '03': ["これは特に", "ツーディーゲームでは", "今でも有力な手法ですね"],
- '04': ["スリーディーグラフィックスの場合", "現在よく使われる", "手法のひとつが", "スクリーンスペースリフレクション", "略して", "エスエスアールです"],
- '05': ["エスエスアールは", "ものすごく大雑把に言うと", "画面上の情報を利用して", "反射をシミュレートする手法です"],
- '06': ["既に画面にある情報を", "再利用することで", "比較的正確な反射を", "そこそこのコストで実現できる", "というのが特徴です"],
- '07': ["ユニティでは", "ユニティ6.7から", "ユーアールピーでも", "エスエスアールがサポートされました"],
- '08': ["エスエスアールは", "ハマれば理想的なソリューションですが", "近似的な処理であるがゆえの", "制約も多いです"],
- '09': ["画面上の情報を利用するので", "画面からハミ出たオブジェクトは", "反射できません"],
- '10': ["また", "オブジェクトの隠れた部分や", "裏側の情報も", "再現できませんね"],
- '11': ["これらの弱点を", "うまく隠すことができれば", "強力なエフェクトです"],
- '12': ["ぜひ", "効果的に利用して下さい"],
+ '01': ["반사 표현은", "게임 그래픽스에서", "가장 큰 테마 중 하나입니다"],
+ '02': ["고전적인 접근 방식으로는", "반전된 오브젝트를", "배치하는 방법이 있습니다"],
+ '03': ["이것은 특히", "투디 게임에서는", "지금도 유력한 기법이죠"],
+ '04': ["쓰리디 그래픽스의 경우", "현재 자주 쓰이는", "기법 중 하나가", "스크린 스페이스 리플렉션", "줄여서", "에스에스알입니다"],
+ '05': ["에스에스알은", "아주 대략적으로 말하면", "화면상의 정보를 이용해", "반사를 시뮬레이션하는 기법입니다"],
+ '06': ["이미 화면에 있는 정보를", "재활용함으로써", "비교적 정확한 반사를", "적당한 비용으로 구현할 수 있다는", "것이 특징입니다"],
+ '07': ["유니티에서는", "유니티 육 점 칠부터", "유알피에서도", "에스에스알이 지원됩니다"],
+ '08': ["에스에스알은", "잘 맞아떨어지면 이상적인 솔루션이지만", "근사적인 처리이기 때문에", "제약도 많습니다"],
+ '09': ["화면상의 정보를 이용하기 때문에", "화면 밖으로 벗어난 오브젝트는", "반사할 수 없습니다"],
+ '10': ["또한", "오브젝트의 가려진 부분이나", "뒷면의 정보도", "재현할 수 없죠"],
+ '11': ["이러한 약점을", "잘 감출 수 있다면", "강력한 이펙트입니다"],
+ '12': ["꼭", "효과적으로 활용해 보세요"],
 }
 
 def read(path):
@@ -86,7 +89,7 @@ for key, segs in SEGS.items():
     gap = np.zeros(int(SR*0.08), np.float32)
     for k, s in enumerate(segs):
         p = f'{OUT}/ref_{key}_{k}.wav'
-        subprocess.run(['say', '-v', 'Kyoko', '-r', '230', '-o', p, '--file-format=WAVE', '--data-format=LEI16@24000', s], check=True)
+        subprocess.run(['say', '-v', VOICE, '-r', RATE, '-o', p, '--file-format=WAVE', '--data-format=LEI16@24000', s], check=True)
         y = trim(read(p))
         parts += [y, gap]; t += len(y)/SR; bounds.append(t); t += len(gap)/SR
     ref = np.concatenate(parts)

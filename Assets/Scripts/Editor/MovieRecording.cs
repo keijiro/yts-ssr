@@ -113,7 +113,7 @@ static class MovieRecording
             OutputHeight = resolution
         };
         movie.AudioInputSettings.PreserveAudio = true;
-        var prefix = draft ? "Recordings/SsrShort_Draft_" : "Recordings/SsrShort_";
+        var prefix = draft ? "Recordings/SsrShort_KO_Draft_" : "Recordings/SsrShort_KO_";
         movie.OutputFile = prefix + "<Take>";
         movie.Take = NextTake(prefix);
         _outputPath = $"{prefix}{movie.Take:000}.mp4";

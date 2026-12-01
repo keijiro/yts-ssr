@@ -3,7 +3,8 @@
 # Usage: python3 AgentScripts/textures.py [pixel|coin|wet|ice|all]
 #
 #   pixel: pixel art for the 2D side-scroller shot (Assets/Textures/Pixel/)
-#   coin:  coin faces with "オモテ" / "ウラ" (Zen Maru Gothic Black, OFL)
+#   coin:  coin faces with "앞면" / "뒷면" (Jua, OFL; the Japanese version used
+#          "オモテ" / "ウラ" in Zen Maru Gothic Black)
 #   wet:   wet asphalt with puddles (albedo, normal, metallic/smoothness)
 #   ice:   frosted ice surface (albedo with alpha)
 #
@@ -16,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 TEX = os.path.join(ROOT, 'Assets/Textures')
 PIXEL = os.path.join(TEX, 'Pixel')
-FONT = os.path.join(ROOT, 'References/Fonts/ZenMaruGothic-Black.ttf')
+FONT = os.path.join(ROOT, 'References/Fonts/Jua-Regular.ttf')
 
 
 def hexrgb(h, a=255):
@@ -365,8 +366,8 @@ def coin_face(path, text, face, ring, size):
 
 
 def coin():
-    coin_face(os.path.join(TEX, 'CoinFront.png'), 'オモテ', 'FF7F98', 'FFD3DC', 250)
-    coin_face(os.path.join(TEX, 'CoinBack.png'), 'ウラ', '5E9BFF', 'CFE2FF', 330)
+    coin_face(os.path.join(TEX, 'CoinFront.png'), '앞면', 'FF7F98', 'FFD3DC', 300)
+    coin_face(os.path.join(TEX, 'CoinBack.png'), '뒷면', '5E9BFF', 'CFE2FF', 300)
 
 
 # ---------------------------------------------------------------------------

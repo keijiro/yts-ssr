@@ -43,7 +43,7 @@
     color: rgb(255, 255, 255);
     margin: 0;
     padding: 0;
-    -unity-font: url("project://database/Assets/Fonts/ShipporiMincho-Medium.ttf");
+    -unity-font: url("project://database/Assets/Fonts/NanumGothic-Regular.ttf");
     -unity-text-align: middle-center;
 }
 

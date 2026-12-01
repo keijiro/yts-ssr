@@ -910,7 +910,7 @@ public static class Shots
     static readonly (float lead, float tail)[] Timing =
     {
         (0.5f, 0.3f),  // 01 Vanity
-        (0.2f, 0.7f),  // 02 Classic
+        (0.0f, 0.7f),  // 02 Classic (the Korean clip has 0.26 s of silence at the head)
         (0.2f, 0.6f),  // 03 Pixel
         (0.2f, 0.2f),  // 04 SSR
         (0.2f, 0.4f),  // 05 Close-up
@@ -957,8 +957,8 @@ public static class Shots
     static void Shot01(Transform root, Common c)
     {
         var s = NewShot<LiveShot>(root, "01 Vanity", 1,
-            C(0.0f, "反射表現は\nゲームグラフィックスにおける"),
-            C(2.14f, "最大のテーマの\nひとつです"));
+            C(0.0f, "반사 표현은 게임 그래픽스에서"),
+            C(1.95f, "가장 큰 테마 중 하나입니다"));
         s.Shared = c.Day;
         global::Build.Floor(s.transform, "Floor");
         // Side light from the right of the vanity: lights the face in the
@@ -1055,8 +1055,8 @@ public static class Shots
     static void Shot02(Transform root, Common c)
     {
         var s = NewShot<LiveShot>(root, "02 Classic", 2,
-            C(0.0f, "古典的なアプローチとしては"),
-            C(1.38f, "反転したオブジェクトを配置する\nというものがあります"));
+            C(0.0f, "고전적인 접근 방식으로는"),
+            C(2.00f, "반전된 오브젝트를\n배치하는 방법이 있습니다"));
         s.Shared = new[] { c.Character.gameObject };
         Sun(s.transform, 45, 40);
 
@@ -1091,9 +1091,10 @@ public static class Shots
         mc.Copy = copy;
         mc.SideOffset = new Vector3(1.05f, 0, 0);
         mc.DepthOffset = new Vector3(0, 0, 0.05f);
-        mc.OutStart = 0.5f; mc.OutDuration = 0.6f;
-        mc.FlipStart = 1.6f; mc.FlipDuration = 0.8f;
-        mc.BackStart = 2.6f; mc.BackDuration = 0.8f;
+        // The flip starts on "반전된" (2.02 s)
+        mc.OutStart = 0.7f; mc.OutDuration = 0.6f;
+        mc.FlipStart = 2.0f; mc.FlipDuration = 0.8f;
+        mc.BackStart = 3.0f; mc.BackDuration = 0.8f;
         mc.SinkDepth = 0.2f;
     }
 
@@ -1101,7 +1102,7 @@ public static class Shots
     static void Shot03(Transform root, Common c)
     {
         var s = NewShot<LiveShot>(root, "03 Pixel", 3,
-            C(0.0f, "これは特に 2D ゲームでは\n今でも有力な手法ですね"));
+            C(0.0f, "이것은 특히 2D 게임에서는\n지금도 유력한 기법이죠"));
         s.Shared = new GameObject[0];
         s.PixelSize = new Vector2Int(144, 144);
 
@@ -1230,33 +1231,34 @@ public static class Shots
     static void Shot04(Transform root, Common c)
     {
         DanceShot(root, c, "04 SSR", 4,
-            C(0.0f, "3D グラフィックスの場合"),
-            C(1.53f, "現在よく使われる\n手法のひとつが"),
-            C(3.66f, "スクリーンスペース・\nリフレクション"),
-            C(5.24f, "略して SSR です"));
+            C(0.0f, "3D 그래픽스의 경우"),
+            C(1.38f, "현재 자주 쓰이는\n기법 중 하나가"),
+            C(3.53f, "스크린 스페이스 리플렉션"),
+            C(5.52f, "줄여서 SSR입니다"));
     }
 
     static void Shot05(Transform root, Common c)
     {
         var (s, _) = DanceShot(root, c, "05 Close-up", 5,
-            C(0.0f, "SSR は\nものすごく大雑把に言うと"),
-            C(2.45f, "画面上の情報を利用して\n反射をシミュレートする手法です"));
+            C(0.0f, "SSR은 아주 대략적으로 말하면"),
+            C(2.34f, "화면상의 정보를 이용해\n반사를 시뮬레이션하는 기법입니다"));
         s.TimeOffset = Duration(4);
         s.FreezeStart = FreezeAt;
         var d = CloseUp(s, c);
         d.ZoomInStart = 0.6f; d.ZoomInDuration = 1.4f;
         // Real pixel -> arrow -> reflected pixel
-        d.RealCircleTime = 2.6f;
-        d.ArrowStart = 3.0f; d.ArrowDuration = 0.8f;
-        d.ReflectionCircleTime = 3.85f;
+        // On "화면상의" (2.54 s in shot time) and "반사를" (3.92 s)
+        d.RealCircleTime = 2.55f;
+        d.ArrowStart = 3.1f; d.ArrowDuration = 0.8f;
+        d.ReflectionCircleTime = 3.95f;
     }
 
     static void Shot06(Transform root, Common c)
     {
         var (s, _) = DanceShot(root, c, "06 Highlight", 6,
-            C(0.0f, "既に画面にある情報を\n再利用することで"),
-            C(2.49f, "比較的正確な反射を\nそこそこのコストで実現できる"),
-            C(5.80f, "というのが特徴です"));
+            C(0.0f, "이미 화면에 있는 정보를\n재활용함으로써"),
+            C(2.46f, "비교적 정확한 반사를\n적당한 비용으로 구현할 수 있다는"),
+            C(5.50f, "것이 특징입니다"));
         s.TimeOffset = DanceFreezeTime;
         s.FreezeStart = 0;
         s.FreezeEnd = 5.2f;
@@ -1316,8 +1318,8 @@ public static class Shots
     static void Shot07(Transform root, Common c)
     {
         var s = NewShot<ImageShot>(root, "07 Manual", 7,
-            C(0.0f, "Unity では\nUnity 6.7 から"),
-            C(1.86f, "URP でも SSR が\nサポートされました"));
+            C(0.0f, "Unity에서는 Unity 6.7부터"),
+            C(2.48f, "URP에서도 SSR이 지원됩니다"));
         s.Shared = new GameObject[0];
         s.Image = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Textures/ManualPage.png");
         s.Focus = new Vector2(0.3f, 0.83f);
@@ -1346,7 +1348,8 @@ public static class Shots
         rig.Pivot = new Vector3(0.25f, 0.25f, 0);
         rig.Distance = 5.6f; rig.Pitch = 18; rig.Yaw = -12; rig.YawSpeed = 0.8f; rig.PitchOffset = 1;
         var t0 = LimitsTiltStart;
-        rig.TiltCurve = Smooth((t0 + 0.6f, 0), (t0 + 1.8f, 16), (t0 + 3.0f, 16), (t0 + 4.2f, 0));
+        // Shot 9 local time: the second line ("화면 밖으로...") starts at 2.2 s
+        rig.TiltCurve = Smooth((t0 + 1.0f, 0), (t0 + 2.2f, 16), (t0 + 3.8f, 16), (t0 + 5.0f, 0));
 
         var idle = Idle(s.transform, c.Character, new Vector3(0, 0, 0), 180 - 12);
         idle.SwayAngle = 9;
@@ -1356,12 +1359,12 @@ public static class Shots
     static void Shot08(Transform root, Common c)
     {
         var s = LimitsShot(root, c, "08 Limits", 8,
-            C(0.0f, "SSR はハマれば\n理想的なソリューションですが"),
-            C(2.85f, "近似的な処理であるがゆえの\n制約も多いです"));
+            C(0.0f, "SSR은 잘 맞아떨어지면\n이상적인 솔루션이지만"),
+            C(3.95f, "근사적인 처리이기 때문에\n제약도 많습니다"));
         var d = s.gameObject.AddComponent<ViewDirector>();
         s.Director = d;
         d.ShrinkFrom = 1; d.ShrinkTo = Shrunk;
-        d.ShrinkStart = 0.8f; d.ShrinkDuration = 4.6f;
+        d.ShrinkStart = 1.0f; d.ShrinkDuration = 5.4f;
     }
 
     const float Shrunk = 0.7f;
@@ -1369,16 +1372,16 @@ public static class Shots
     static void Shot09(Transform root, Common c)
     {
         var s = LimitsShot(root, c, "09 Off-screen", 9,
-            C(0.0f, "画面上の情報を利用するので"),
-            C(1.80f, "画面からハミ出たオブジェクトは\n反射できません"));
+            C(0.0f, "화면상의 정보를 이용하기 때문에"),
+            C(2.00f, "화면 밖으로 벗어난 오브젝트는\n반사할 수 없습니다"));
         s.TimeOffset = Duration(8);
         var d = s.gameObject.AddComponent<ViewDirector>();
         s.Director = d;
         d.ShrinkFrom = Shrunk; d.ShrinkTo = Shrunk;
         d.SpotTargets = c.Character.GetComponentsInChildren<Renderer>();
         d.Spots = new[] { new SpotKey { Time = 0, Mirror = true } };
-        d.SpotOn = 1.0f;
-        d.SpotOff = 4.7f;
+        d.SpotOn = 1.4f;
+        d.SpotOff = 5.5f;
         d.SpotPadding = 70;
     }
 
@@ -1386,8 +1389,8 @@ public static class Shots
     static void Shot10(Transform root, Common c)
     {
         var s = NewShot<LiveShot>(root, "10 Coin", 10,
-            C(0.0f, "また　オブジェクトの\n隠れた部分や"),
-            C(1.95f, "裏側の情報も\n再現できませんね"));
+            C(0.0f, "또한 오브젝트의\n가려진 부분이나"),
+            C(2.18f, "뒷면의 정보도 재현할 수 없죠"));
         s.Shared = new GameObject[0];
         Sun(s.transform, 45, 40);
         global::Build.Floor(s.transform, "FloorMirror");
@@ -1434,14 +1437,14 @@ public static class Shots
     static void Shot11(Transform root, Common c)
     {
         var s = NightShot(root, c, "11 Night", 11,
-            C(0.0f, "これらの弱点を\nうまく隠すことができれば"),
-            C(2.23f, "強力なエフェクトです"));
+            C(0.0f, "이러한 약점을\n잘 감출 수 있다면"),
+            C(2.30f, "강력한 이펙트입니다"));
     }
 
     static void Shot12(Transform root, Common c)
     {
         var s = NightShot(root, c, "12 Closing", 12,
-            C(0.0f, "ぜひ　効果的に利用して下さい"));
+            C(0.0f, "꼭 효과적으로 활용해 보세요"));
         s.TimeOffset = Duration(11);
     }
 

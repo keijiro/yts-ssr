@@ -83,8 +83,8 @@ AgentScripts/sheet.sh <name> <列数> 2.0 7.8 12.0 ...   # → Screenshots/<name
 
 ## 録画
 
-- 本番: `SSR Short > Record Movie` → `Recordings/SsrShort_<Take>.mp4`（2160×2160、60 fps、100 Mbps、約 800 MB、約 80 秒）
-- ドラフト: `SSR Short > Record Draft` → `Recordings/SsrShort_Draft_<Take>.mp4`（1080p、25 Mbps、約 70 秒）
+- 本番: `SSR Short > Record Movie` → `Recordings/SsrShort_KO_<Take>.mp4`（韓国語版。日本語版は `SsrShort_<Take>.mp4`。2160×2160、60 fps、100 Mbps、約 800 MB、約 80 秒）
+- ドラフト: `SSR Short > Record Draft` → `Recordings/SsrShort_KO_Draft_<Take>.mp4`（1080p、25 Mbps、約 70 秒）
 
 ```bash
 unity command editor.playmode set_run_in_background --enabled true --project-path "$P"
@@ -105,15 +105,19 @@ ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_
 ffmpeg -v error -y -i Recordings/SsrShort_001_YT.mp4 -vf "select='eq(n\,150)+eq(n\,1560)',scale=540:540,tile=2x1" -frames:v 1 Screenshots/check.png
 ```
 
-ナレーションの発話開始位置（期待値、秒）: 0.50, 4.83, 10.00, 14.17, 21.60, 28.20, 35.73, 41.07（08 は先頭に 0.2 秒の無音）, 46.88, 52.37, 57.68, 61.33
+ナレーションの発話開始位置（期待値、秒）: 0.50, 4.92（02 は先頭に 0.26 秒の無音）, 10.35, 14.80, 22.88, 29.50, 36.87, 42.65, 49.87, 56.33, 61.52, 65.45（韓国語版。クリップの再生開始位置。日本語版は 0.50, 4.83, 10.00, 14.17, 21.60, 28.20, 35.73, 41.07, 46.88, 52.37, 57.68, 61.33）。韓国語版のドラフトでは、録画の音声と各クリップの相互相関で −21〜0 ms で一致しました。
 
 ## 字幕タイミングの再計算
 
-`AgentScripts/align.py`（参照プロジェクトと同じツール、`SEGS` を今回の台本に合わせて書き換え済み）。
+`AgentScripts/align.py`（参照プロジェクトと同じツール、`SEGS` を今回の台本に合わせて書き換え済み）。韓国語版では `say -v Yuna`（スクリプト冒頭の `VOICE`）で合成します。2 番目の引数で話速を指定できます（既定 230）。
 
 ```bash
-python3 AgentScripts/align.py References/narration
+python3 AgentScripts/align.py References/narration [話速]
 ```
+
+- `SEGS` は読みで書きます（「Unity」は「유니티」、「6.7」は「육 점 칠」、「SSR」は「에스에스알」、「2D」は「투디」）。
+- `say` は並列に実行しないでください（空の音声ファイルができる）。
+- 韓国語版では、長い無音の前後で DTW の境界が 0.2〜0.4 秒早く出ることがありました。話速を変えて何度か実行し、近くに無音区間があれば、その無音が明けた時刻を字幕の開始にしています。無音がない境界は、語単位の `SEGS` での照合や、RMS の山（音節）の数で確かめました（例: 10 の「뒷면의」以降は 12 音節で、2.12〜2.19 秒の無音の後に山がちょうど 12 個ある）。
 
 ## ハマりどころ
 
