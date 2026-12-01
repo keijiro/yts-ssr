@@ -33,13 +33,13 @@ public sealed class ViewDirector : MonoBehaviour
     // above the caption band
     [field:SerializeField] public Vector2 FocusAnchor { get; set; } = new Vector2(0.5f, 0.6f);
 
-    // Markers: a circle on the reflected pixel, an arrow to the real pixel,
-    // and a circle on the real pixel (negative times = already shown)
+    // Markers: a circle on the real pixel, an arrow to the reflected pixel,
+    // and a circle on the reflected pixel (negative times = already shown)
     [field:SerializeField] public bool ShowMarkers { get; set; }
-    [field:SerializeField] public float ReflectionCircleTime { get; set; }
+    [field:SerializeField] public float RealCircleTime { get; set; }
     [field:SerializeField] public float ArrowStart { get; set; }
     [field:SerializeField] public float ArrowDuration { get; set; } = 0.6f;
-    [field:SerializeField] public float RealCircleTime { get; set; }
+    [field:SerializeField] public float ReflectionCircleTime { get; set; }
     [field:SerializeField] public float MarkersOutTime { get; set; } = -1;
     [field:SerializeField] public float CircleRadius { get; set; } = 2.2f; // source pixels
 
@@ -149,9 +149,10 @@ public sealed class ViewDirector : MonoBehaviour
     {
         if (compositor == null || !ShowMarkers) return;
 
+        // From the real pixel (A) to the reflected pixel (B)
         const float panel = 2160;
-        var a = p.SourceToScreen(mirror);
-        var b = p.SourceToScreen(real);
+        var a = p.SourceToScreen(real);
+        var b = p.SourceToScreen(mirror);
         var radius = CircleRadius * zoom * panel / size.x;
 
         var fadeOut = MarkersOutTime < 0 ? 1 : 1 - Smooth((t - MarkersOutTime) / 0.3f);
@@ -162,8 +163,8 @@ public sealed class ViewDirector : MonoBehaviour
             A = new Vector2(a.x * panel, (1 - a.y) * panel),
             B = new Vector2(b.x * panel, (1 - b.y) * panel),
             Radius = radius,
-            ScaleA = Pop((t - ReflectionCircleTime) / 0.35f),
-            ScaleB = Pop((t - RealCircleTime) / 0.35f),
+            ScaleA = Pop((t - RealCircleTime) / 0.35f),
+            ScaleB = Pop((t - ReflectionCircleTime) / 0.35f),
             Arrow = EaseInOut((t - ArrowStart) / ArrowDuration),
             Opacity = fadeOut
         };

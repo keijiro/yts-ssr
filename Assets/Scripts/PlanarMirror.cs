@@ -11,11 +11,21 @@ namespace SsrShort {
 // culling, the projection is also flipped horizontally, which restores the
 // winding; the mirror shader samples with the same flipped projection, so the
 // image comes out the right way round.
+//
+// The reflection uses a regular projection, not an oblique near plane on the
+// mirror. Screen space effects (SSAO) reconstruct the view depth assuming a
+// regular projection; with an oblique one, SSAO computes wrong, noisy
+// occlusion that flickers as the camera moves. Instead, the near plane is put
+// just in front of the nearest point of the glass, and the parts right behind
+// the glass (its backing) are hidden while rendering the reflection.
 public sealed class PlanarMirror : MonoBehaviour
 {
     // Public properties
 
     [field:SerializeField] public Camera ReflectionCamera { get; set; }
+
+    // Renderers behind the glass that would block the reflection
+    [field:SerializeField] public Renderer[] HiddenInReflection { get; set; }
 
     // The mirror surface faces -Z of this transform (the Disc mesh).
     [field:SerializeField] public float ClipOffset { get; set; } = 0.01f;
@@ -39,22 +49,29 @@ public sealed class PlanarMirror : MonoBehaviour
         var view = main.worldToCameraMatrix * reflection;
         var flip = Matrix4x4.Scale(new Vector3(-1, 1, 1));
 
+        // Near plane just in front of the nearest point of the glass
+        var near = Mathf.Max(main.nearClipPlane, NearestDepth(view) - ClipOffset);
+        var far = main.farClipPlane;
+        var proj = flip * Matrix4x4.Perspective(main.fieldOfView, main.aspect, near, far);
+
         var cam = ReflectionCamera;
         cam.transform.SetPositionAndRotation(reflection.MultiplyPoint(main.transform.position),
                                              main.transform.rotation);
         cam.aspect = main.aspect;
         cam.fieldOfView = main.fieldOfView;
+        // The clip planes must match the projection: URP derives the depth
+        // linearization parameters (_ZBufferParams) from them.
+        cam.nearClipPlane = near;
+        cam.farClipPlane = far;
         cam.worldToCameraMatrix = view;
+        cam.projectionMatrix = proj;
 
-        // Oblique near plane on the mirror so that nothing behind it renders
-        cam.projectionMatrix = main.projectionMatrix;
-        var clip = CameraSpacePlane(view, point, normal);
-        cam.projectionMatrix = flip * cam.CalculateObliqueMatrix(clip);
-
+        SetHidden(true);
         RenderPipeline.SubmitRenderRequest(cam, new RenderPipeline.StandardRequest { destination = _rt });
+        SetHidden(false);
 
         Shader.SetGlobalTexture(MirrorTexID, _rt);
-        Shader.SetGlobalMatrix(MirrorMatrixID, flip * main.projectionMatrix * view);
+        Shader.SetGlobalMatrix(MirrorMatrixID, proj * view);
     }
 
     public void ReleaseResources()
@@ -69,14 +86,34 @@ public sealed class PlanarMirror : MonoBehaviour
     static readonly int MirrorMatrixID = Shader.PropertyToID("_MirrorMatrix");
 
     RenderTexture _rt;
+    Vector3[] _vertices;
+    ShadowCastingMode[] _modes;
 
     void OnDisable() => ReleaseResources();
 
-    Vector4 CameraSpacePlane(Matrix4x4 worldToCamera, Vector3 point, Vector3 normal)
+    // Smallest view depth of the glass mesh
+    float NearestDepth(Matrix4x4 worldToCamera)
     {
-        var p = worldToCamera.MultiplyPoint(point + normal * ClipOffset);
-        var n = worldToCamera.MultiplyVector(normal).normalized;
-        return new Vector4(n.x, n.y, n.z, -Vector3.Dot(p, n));
+        _vertices ??= GetComponent<MeshFilter>().sharedMesh.vertices;
+        var m = worldToCamera * transform.localToWorldMatrix;
+        var depth = float.MaxValue;
+        foreach (var v in _vertices) depth = Mathf.Min(depth, -m.MultiplyPoint3x4(v).z);
+        return depth;
+    }
+
+    // Hidden renderers keep casting shadows (shadows only).
+    void SetHidden(bool hidden)
+    {
+        if (HiddenInReflection == null) return;
+        if (_modes == null || _modes.Length != HiddenInReflection.Length)
+            _modes = new ShadowCastingMode[HiddenInReflection.Length];
+        for (var i = 0; i < HiddenInReflection.Length; i++)
+        {
+            var r = HiddenInReflection[i];
+            if (r == null) continue;
+            if (hidden) (_modes[i], r.shadowCastingMode) = (r.shadowCastingMode, ShadowCastingMode.ShadowsOnly);
+            else r.shadowCastingMode = _modes[i];
+        }
     }
 
     static Matrix4x4 ReflectionMatrix(Vector4 p)

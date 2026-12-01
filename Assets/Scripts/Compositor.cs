@@ -6,7 +6,7 @@ namespace SsrShort {
 // Pixel markers for the close-up (panel pixels, top-left origin)
 public struct MarkerState
 {
-    public Vector2 A, B;      // A: reflected pixel, B: real pixel
+    public Vector2 A, B;      // A: the arrow's start (real pixel), B: its end (reflection)
     public float Radius;
     public float ScaleA, ScaleB;
     public float Arrow;       // arrow progress from A to B (0..1)

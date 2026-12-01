@@ -1000,7 +1000,10 @@ public static class Shots
             finial.localScale = Vector3.one * 0.1f;
         }
 
-        return glass.gameObject.AddComponent<PlanarMirror>();
+        var mirror = glass.gameObject.AddComponent<PlanarMirror>();
+        // The backing sits right behind the glass, inside the reflection's view
+        mirror.HiddenInReflection = new Renderer[] { backing.GetComponent<MeshRenderer>() };
+        return mirror;
     }
 
     // 2. The classic trick: a flipped copy placed under the floor
@@ -1022,7 +1025,8 @@ public static class Shots
         s.Camera = cam;
         var rig = Anim<OrbitCamera>(s.transform, "Camera Rig");
         rig.Targets = new[] { cam.transform };
-        rig.Pivot = new Vector3(0.5f, 0.0f, 0);
+        // Centered on the character (the copy slides out to the right)
+        rig.Pivot = Vector3.zero;
         rig.Distance = 6.0f; rig.Pitch = 22; rig.Yaw = -6; rig.YawSpeed = 1.5f; rig.PitchOffset = 4.5f;
 
         var idle = Idle(s.transform, c.Character, Vector3.zero, 180);
@@ -1192,9 +1196,10 @@ public static class Shots
         s.FreezeStart = FreezeAt;
         var d = CloseUp(s, c);
         d.ZoomInStart = 0.6f; d.ZoomInDuration = 1.4f;
-        d.ReflectionCircleTime = 2.6f;
+        // Real pixel -> arrow -> reflected pixel
+        d.RealCircleTime = 2.6f;
         d.ArrowStart = 3.0f; d.ArrowDuration = 0.8f;
-        d.RealCircleTime = 3.85f;
+        d.ReflectionCircleTime = 3.85f;
     }
 
     static void Shot06(Transform root, Common c)
@@ -1225,6 +1230,9 @@ public static class Shots
         s.Director = d;
         d.ZoomFactor = CloseUpZoom;
         d.FocusTime = DanceFreezeTime;
+        // A little above the default (0.6): the lower circle clears the
+        // caption band
+        d.FocusAnchor = new Vector2(0.5f, 0.63f);
         d.ShowMarkers = true;
         d.CircleRadius = 3.0f;
         var (space, local) = FootPoint(c.Character);
@@ -1234,7 +1242,11 @@ public static class Shots
     }
 
     // A vertex near the ground at the front of the model (character space:
-    // the root at the feet, facing +Z)
+    // the root at the feet, facing +Z): the right foot (+X), which is on the
+    // left of the screen at the freeze (facing the camera). The dance leans
+    // the body toward this foot at the freeze (about 9 degrees), so the band
+    // is higher than on a level foot; the point ends up about 7 cm above the
+    // floor.
     static (Transform, Vector3) FootPoint(Transform character)
     {
         var filter = character.GetComponentInChildren<MeshFilter>();
@@ -1244,7 +1256,7 @@ public static class Shots
         for (var i = 0; i < verts.Length; i++)
         {
             var p = character.InverseTransformPoint(filter.transform.TransformPoint(verts[i]));
-            if (p.y < 0.045f || p.y > 0.06f || p.x < -0.2f || p.x > -0.04f) continue;
+            if (p.y < 0.085f || p.y > 0.1f || p.x < 0.04f || p.x > 0.2f) continue;
             if (p.z > bestZ) { bestZ = p.z; best = i; }
         }
         if (best < 0) best = 0;
@@ -1336,7 +1348,7 @@ public static class Shots
         s.Camera = cam;
         var rig = Anim<OrbitCamera>(s.transform, "Camera Rig");
         rig.Targets = new[] { cam.transform };
-        rig.Pivot = new Vector3(0, 0.0f, 0);
+        rig.Pivot = Vector3.zero;
         rig.Distance = 4.3f; rig.Pitch = 40; rig.Yaw = -18; rig.YawSpeed = 3; rig.PitchOffset = 2.5f;
 
         // Props around the coin (their reflections work as expected)
