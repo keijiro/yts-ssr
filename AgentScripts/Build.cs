@@ -371,7 +371,7 @@ public static class Build
 
     public static readonly Dictionary<string, Color> Palette = new Dictionary<string, Color>
     {
-        { "Floor",  Hex("D0ECE2") },
+        { "Floor",  Hex("B4DECF") },
         { "Yellow", Hex("FAD46A") },
         { "Pink",   Hex("F79EB6") },
         { "Blue",   Hex("8FB3F5") },
@@ -383,7 +383,7 @@ public static class Build
         { "Gold",   Hex("F4C766") },
     };
 
-    public static readonly Color Background = Hex("D9F0E8");
+    public static readonly Color Background = Hex("BDE5D7");
 
     public static Color Hex(string hex)
     {
@@ -464,11 +464,11 @@ public static class Build
         Finish(LitMat("NightBlock", Hex("2F4651"), 0.4f));
 
         // Neon (unlit HDR colors)
-        Neon("NeonPink", Hex("FF4FA0"), 3);
-        Neon("NeonCyan", Hex("3FE4FF"), 3);
-        Neon("NeonPurple", Hex("A070FF"), 3);
-        Neon("NeonYellow", Hex("FFD45A"), 2.5f);
-        Neon("NeonMint", Hex("5CFFC8"), 2.5f);
+        Neon("NeonPink", Hex("FF4FA0"), 5);
+        Neon("NeonCyan", Hex("3FE4FF"), 5);
+        Neon("NeonPurple", Hex("A070FF"), 5);
+        Neon("NeonYellow", Hex("FFD45A"), 4.5f);
+        Neon("NeonMint", Hex("5CFFC8"), 4.5f);
 
         // Mirror glass (shot 1)
         var mirror = MatAsset("Mirror", Shader.Find("SsrShort/Mirror"));
@@ -538,16 +538,6 @@ public static class Build
         post.priority = 0;
         post.sharedProfile = Profiles.Load("Base");
 
-        var sun = new GameObject("Sun").AddComponent<Light>();
-        sun.type = LightType.Directional;
-        sun.color = Hex("FFFAF4");
-        sun.intensity = 0.95f;
-        sun.shadows = LightShadows.Soft;
-        sun.shadowStrength = 0.62f;
-        sun.transform.rotation = Quaternion.Euler(52, -38, 0);
-        var sunData = sun.GetComponent<UniversalAdditionalLightData>() ?? sun.gameObject.AddComponent<UniversalAdditionalLightData>();
-        sunData.softShadowQuality = SoftShadowQuality.High;
-
         var arena = new GameObject("Arena").transform;
         BuildArena(arena);
 
@@ -584,8 +574,7 @@ public static class Build
         Shots.Build(seqGo.transform, new Shots.Common
         {
             Character = character,
-            Arena = arena.gameObject,
-            Sun = sun.gameObject
+            Arena = arena.gameObject
         });
 
         EditorSceneManager.SaveScene(scene, ScenePath);
@@ -758,8 +747,8 @@ public static class Profiles
             vig.color.Override(Build.Hex("3B6660"));
 
             var color = p.Add<ColorAdjustments>(true);
-            color.contrast.Override(6);
-            color.saturation.Override(12);
+            color.contrast.Override(15);
+            color.saturation.Override(22);
 
             var ssr = p.Add<ScreenSpaceReflectionVolumeSettings>(true);
             ssr.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled);
@@ -775,11 +764,15 @@ public static class Profiles
         // Night: wet asphalt with puddles, stronger bloom
         Create("Night", p =>
         {
-            SSR(p, strength: 1.0f, minSmooth: 0.35f, fadeStart: 0.75f, rough: true, thickness: 0.01f);
+            SSR(p, strength: 1.0f, minSmooth: 0.55f, fadeStart: 0.8f, rough: true, thickness: 0.01f);
+            // AgX rolls bright neons off toward white, so they read as
+            // light sources rather than flat colors.
+            var tone = p.Add<Tonemapping>(true);
+            tone.mode.Override(TonemappingMode.AgX);
             var bloom = p.Add<Bloom>(true);
-            bloom.threshold.Override(1.0f);
-            bloom.intensity.Override(0.5f);
-            bloom.scatter.Override(0.62f);
+            bloom.threshold.Override(1.2f);
+            bloom.intensity.Override(0.3f);
+            bloom.scatter.Override(0.5f);
             bloom.highQualityFiltering.Override(true);
             var vig = p.Add<Vignette>(true);
             vig.intensity.Override(0.32f);
@@ -844,8 +837,7 @@ public static class Shots
     {
         public Transform Character;
         public GameObject Arena;
-        public GameObject Sun;
-        public GameObject[] Day => new[] { Arena, Sun, Character.gameObject };
+        public GameObject[] Day => new[] { Arena, Character.gameObject };
     }
 
     // Shot timing (lead-in and tail around the narration)
@@ -903,6 +895,9 @@ public static class Shots
             C(2.14f, "最大のテーマの\nひとつです"));
         s.Shared = c.Day;
         global::Build.Floor(s.transform, "Floor");
+        // Side light from the right of the vanity: lights the face in the
+        // mirror and models the character's back
+        Sun(s.transform, 40, -115);
 
         var cam = NewCamera(s.transform, "Camera", 30);
         s.Camera = cam;
@@ -989,7 +984,8 @@ public static class Shots
         var s = NewShot<LiveShot>(root, "02 Classic", 2,
             C(0.0f, "古典的なアプローチとしては"),
             C(1.38f, "反転したオブジェクトを配置する\nというものがあります"));
-        s.Shared = new[] { c.Sun, c.Character.gameObject };
+        s.Shared = new[] { c.Character.gameObject };
+        Sun(s.transform, 45, 40);
 
         var ice = global::Build.Floor(s.transform, "Ice", 60);
         ice.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
@@ -1133,6 +1129,7 @@ public static class Shots
         s.Shared = c.Day;
         global::Build.Floor(s.transform, "FloorGloss");
         ShotVolume(s.transform, "SSR");
+        Sun(s.transform, 45, 40);
         global::Build.Block(s.transform, "Pink", new Vector3(1.0f, 0, -0.3f), 0.42f, 28);
 
         var cam = NewCamera(s.transform, "Camera", 30);
@@ -1254,6 +1251,7 @@ public static class Shots
         s.Shared = c.Day;
         global::Build.Floor(s.transform, "FloorGloss");
         ShotVolume(s.transform, "SSR");
+        Sun(s.transform, 45, 40);
         global::Build.Block(s.transform, "Pink", new Vector3(0.85f, 0, -0.45f), 0.42f, 28);
 
         var cam = NewCamera(s.transform, "Camera", 30);
@@ -1305,7 +1303,8 @@ public static class Shots
         var s = NewShot<LiveShot>(root, "10 Coin", 10,
             C(0.0f, "また　オブジェクトの\n隠れた部分や"),
             C(1.95f, "裏側の情報も\n再現できませんね"));
-        s.Shared = new[] { c.Sun };
+        s.Shared = new GameObject[0];
+        Sun(s.transform, 45, 40);
         global::Build.Floor(s.transform, "FloorMirror");
         ShotVolume(s.transform, "Coin");
 
@@ -1365,11 +1364,12 @@ public static class Shots
     {
         var s = NewShot<LiveShot>(root, name, narration, captions);
         s.Shared = new[] { c.Character.gameObject };
+        // Almost no ambient: the lights below shape the scene
         s.Look = new SceneLook
         {
-            AmbientSky = new Color(0.07f, 0.13f, 0.17f),
-            AmbientEquator = new Color(0.06f, 0.10f, 0.12f),
-            AmbientGround = new Color(0.03f, 0.05f, 0.06f),
+            AmbientSky = new Color(0.035f, 0.06f, 0.08f),
+            AmbientEquator = new Color(0.025f, 0.04f, 0.05f),
+            AmbientGround = new Color(0.01f, 0.015f, 0.02f),
             Fog = true,
             FogColor = new Color(0.03f, 0.07f, 0.09f),
             FogStart = 6,
@@ -1378,17 +1378,36 @@ public static class Shots
         global::Build.Floor(s.transform, "Wet", 40);
         ShotVolume(s.transform, "Night");
 
+        // Key: a street light high on the left. A narrow cone makes a pool of
+        // light on the asphalt, and the character casts a clear shadow.
+        var key = new GameObject("Street Light").AddComponent<Light>();
+        key.transform.SetParent(s.transform, false);
+        key.transform.localPosition = new Vector3(-2.2f, 4.2f, -1.2f);
+        key.transform.localRotation = Quaternion.LookRotation(new Vector3(0, 0.4f, 0.1f) - key.transform.localPosition);
+        key.type = LightType.Spot;
+        key.color = global::Build.Hex("FFE2C4");
+        key.intensity = 40;
+        key.range = 12;
+        key.spotAngle = 46;
+        key.innerSpotAngle = 18;
+        key.shadows = LightShadows.Soft;
+        key.shadowStrength = 1;
+        var keyData = key.GetComponent<UniversalAdditionalLightData>() ?? key.gameObject.AddComponent<UniversalAdditionalLightData>();
+        keyData.softShadowQuality = SoftShadowQuality.High;
+
+        // Moonlight from behind: a cool rim and a sheen on the wet road
         var moon = new GameObject("Moon").AddComponent<Light>();
         moon.transform.SetParent(s.transform, false);
         moon.type = LightType.Directional;
         moon.color = new Color(0.62f, 0.82f, 1.0f);
-        moon.intensity = 0.38f;
+        moon.intensity = 0.15f;
         moon.shadows = LightShadows.Soft;
-        moon.shadowStrength = 0.7f;
-        moon.transform.localRotation = Quaternion.Euler(32, 25, 0);
+        moon.shadowStrength = 0.8f;
+        moon.transform.localRotation = Quaternion.Euler(28, 200, 0);
 
-        // Soft warm key light on the character from the camera side
-        PointLight(s.transform, new Vector3(0.9f, 1.7f, -1.9f), new Color(1.0f, 0.9f, 0.86f), 2.4f, 6);
+        // Colored rim lights from the neons behind the character
+        PointLight(s.transform, new Vector3(1.1f, 1.8f, 1.0f), global::Build.Hex("FF4FA0"), 2.0f, 3);
+        PointLight(s.transform, new Vector3(-1.2f, 1.6f, 1.0f), global::Build.Hex("3FE4FF"), 1.8f, 3);
 
         // Neon pillars on an arc behind the character
         var neon = new[] { "NeonPink", "NeonCyan", "NeonYellow", "NeonCyan", "NeonPink", "NeonYellow", "NeonCyan" };
@@ -1410,7 +1429,7 @@ public static class Shots
         arch.localPosition = new Vector3(0, 0.9f, 5.2f);
         arch.localScale = Vector3.one * 2.4f;
         arch.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-        PointLight(s.transform, new Vector3(0, 2.4f, 4.6f), global::Build.Hex("FF4FA0"), 2.2f, 7);
+        PointLight(s.transform, new Vector3(0, 2.4f, 4.6f), global::Build.Hex("FF4FA0"), 1.2f, 7);
 
         // Floating orbs
         void Orb(Vector3 pos, string mat, string color, float phase)
@@ -1451,6 +1470,25 @@ public static class Shots
         dance.Yaw = 180 - 20;
         dance.SpinEvery = 8;
         return s;
+    }
+
+    // Daylight key. Each shot has its own sun so that the light direction
+    // can suit the camera (side or three-quarter light rather than light
+    // from behind the camera). Low ambient (SceneLook) and strong shadows
+    // keep the light and shadow sides distinct.
+    static Light Sun(Transform parent, float pitch, float yaw)
+    {
+        var sun = new GameObject("Sun").AddComponent<Light>();
+        sun.transform.SetParent(parent, false);
+        sun.transform.localRotation = Quaternion.Euler(pitch, yaw, 0);
+        sun.type = LightType.Directional;
+        sun.color = global::Build.Hex("FFF4E8");
+        sun.intensity = 1.15f;
+        sun.shadows = LightShadows.Soft;
+        sun.shadowStrength = 0.9f;
+        var data = sun.GetComponent<UniversalAdditionalLightData>() ?? sun.gameObject.AddComponent<UniversalAdditionalLightData>();
+        data.softShadowQuality = SoftShadowQuality.High;
+        return sun;
     }
 
     static Light PointLight(Transform parent, Vector3 position, Color color, float intensity, float range)
