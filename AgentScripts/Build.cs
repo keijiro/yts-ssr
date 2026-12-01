@@ -760,9 +760,15 @@ public static class Profiles
             ssr.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled);
         });
 
-        // SSR on the polished floor of the pastel arena (crisp, mirror-like
-        // reflections for the explanation)
-        Create("SSR", p => SSR(p, strength: 0.72f, minSmooth: 0.7f, fadeStart: 0.85f, rough: false, thickness: 0.006f));
+        // SSR on the polished floor of the pastel arena (mirror-like
+        // reflections for the explanation). The thick hit test (without the
+        // finer check) lets rays passing behind the character take the color
+        // of the surface in front, which fills the parts hidden from the camera
+        // (under the chin, between the legs). Otherwise the head's reflection
+        // floats apart from the body. A light blur smooths out the streaks
+        // that this leaves.
+        Create("SSR", p => SSR(p, strength: 0.72f, minSmooth: 0.7f, fadeStart: 0.85f, rough: true, thickness: 0.04f,
+                               fineThickness: 1, roughScale: -1));
 
         // Coin over a mirror floor
         Create("Coin", p => SSR(p, strength: 0.85f, minSmooth: 0.7f, fadeStart: 0.85f, rough: false, thickness: 0.012f));
@@ -804,7 +810,8 @@ public static class Profiles
 
     // Note: the object thickness is relative to the depth (0.01 = 1% of the
     // distance from the camera).
-    static void SSR(VolumeProfile p, float strength, float minSmooth, float fadeStart, bool rough, float thickness)
+    static void SSR(VolumeProfile p, float strength, float minSmooth, float fadeStart, bool rough, float thickness,
+                    float fineThickness = 0.2f, float roughScale = 0)
     {
         var s = p.Add<ScreenSpaceReflectionVolumeSettings>(true);
         s.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.OpaquesOnly);
@@ -815,10 +822,11 @@ public static class Profiles
         s.maxRaySteps.Override(256);
         s.maxRayLength.Override(12);
         s.hitRefinementSteps.Override(8);
-        s.finalThicknessMultiplier.Override(0.2f);
+        s.finalThicknessMultiplier.Override(fineThickness);
         s.objectThickness.Override(thickness);
         s.roughnessFilter.Override(rough ? ScreenSpaceReflectionVolumeSettings.RoughReflectionsQuality.GaussianBlur
                                          : ScreenSpaceReflectionVolumeSettings.RoughReflectionsQuality.Disabled);
+        s.roughnessScale.Override(roughScale);
         s.minimumSmoothness.Override(minSmooth);
         s.smoothnessFadeStart.Override(fadeStart);
         s.screenEdgeFadeDistance.Override(0.06f);
