@@ -24,14 +24,16 @@ public struct Caption
 [Serializable]
 public sealed class SceneLook
 {
-    // Kept low so that the sun's light and shadow read clearly
-    public Color AmbientSky = new Color(0.50f, 0.60f, 0.60f);
-    public Color AmbientEquator = new Color(0.53f, 0.60f, 0.57f);
-    public Color AmbientGround = new Color(0.34f, 0.46f, 0.46f);
+    // Daylight: a strong, nearly neutral sky fill under a soft warm sun, so
+    // shadows stay light and slightly cool (pastel clay look). Green in the
+    // sky or equator turns the character's peach skin yellow.
+    public Color AmbientSky = new Color(0.87f, 0.88f, 0.94f);
+    public Color AmbientEquator = new Color(0.86f, 0.86f, 0.89f);
+    public Color AmbientGround = new Color(0.85f, 0.90f, 0.85f);
     public bool Fog = true;
-    public Color FogColor = new Color(0.77f, 0.91f, 0.86f);
-    public float FogStart = 12;
-    public float FogEnd = 45;
+    public Color FogColor = new Color(0.83f, 0.95f, 0.87f);
+    public float FogStart = 10;
+    public float FogEnd = 40;
 
     // Unity recomputes the ambient probe as soon as the trilight colors
     // change, so the look can be switched between shots freely.

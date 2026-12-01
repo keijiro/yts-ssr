@@ -58,8 +58,10 @@ public static class Build
         var urp = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>("Assets/URP/URP.asset");
         var so = new SerializedObject(urp);
         so.FindProperty("m_MSAA").intValue = 4;
-        so.FindProperty("m_ShadowDistance").floatValue = 30;
-        so.FindProperty("m_MainLightShadowmapResolution").intValue = 4096;
+        // A coarse shadow map widens the soft shadow filter's penumbra (URP
+        // has no penumbra size setting), giving the soft pastel shadows.
+        so.FindProperty("m_ShadowDistance").floatValue = 24;
+        so.FindProperty("m_MainLightShadowmapResolution").intValue = 1024;
         so.FindProperty("m_SoftShadowQuality").intValue = 3;
         so.FindProperty("m_SupportsHDR").boolValue = true;
         var list = so.FindProperty("m_RendererDataList");
@@ -96,14 +98,10 @@ public static class Build
 
     static void SetupSSAO(UniversalRendererData data)
     {
+        // URP 17.7 reads the AO settings only from the volume stack
+        // (ScreenSpaceAmbientOcclusionVolumeOverride in the profiles); the
+        // feature's own settings are ignored.
         var ssao = AddFeature<ScreenSpaceAmbientOcclusion>(data, "SSAO");
-        var fso = new SerializedObject(ssao);
-        fso.FindProperty("m_Settings.Intensity").floatValue = 1.1f;
-        fso.FindProperty("m_Settings.Radius").floatValue = 0.35f;
-        fso.FindProperty("m_Settings.DirectLightingStrength").floatValue = 0.3f;
-        fso.FindProperty("m_Settings.Falloff").floatValue = 40;
-        fso.FindProperty("m_Settings.Downsample").boolValue = false;
-        fso.ApplyModifiedPropertiesWithoutUndo();
         EditorUtility.SetDirty(ssao);
         EditorUtility.SetDirty(data);
     }
@@ -371,7 +369,7 @@ public static class Build
 
     public static readonly Dictionary<string, Color> Palette = new Dictionary<string, Color>
     {
-        { "Floor",  Hex("B4DECF") },
+        { "Floor",  Hex("C9ECD6") },
         { "Yellow", Hex("FAD46A") },
         { "Pink",   Hex("F79EB6") },
         { "Blue",   Hex("8FB3F5") },
@@ -383,7 +381,7 @@ public static class Build
         { "Gold",   Hex("F4C766") },
     };
 
-    public static readonly Color Background = Hex("BDE5D7");
+    public static readonly Color Background = Hex("D3F2DE");
 
     public static Color Hex(string hex)
     {
@@ -429,10 +427,10 @@ public static class Build
             Finish(LitMat(kv.Key, kv.Value, kv.Key == "Floor" ? 0.15f : 0.32f));
 
         // Polished floor of the SSR shots (SSR composites over it)
-        Finish(LitMat("FloorGloss", Hex("6FB0A5"), 0.96f));
+        Finish(LitMat("FloorGloss", Hex("8DCAB2"), 0.96f));
 
         // Mirror floor of the coin shot
-        Finish(LitMat("FloorMirror", Hex("2D5957"), 0.97f));
+        Finish(LitMat("FloorMirror", Hex("6FB29F"), 0.97f));
 
         // Ice (shot 2): transparent frosted surface over a deep blue bottom
         var ice = LitMat("Ice", Hex("E4F6FF"), 0.94f);
@@ -735,9 +733,9 @@ public static class Profiles
             tone.mode.Override(TonemappingMode.None);
 
             var bloom = p.Add<Bloom>(true);
-            bloom.threshold.Override(1.0f);
-            bloom.intensity.Override(0.2f);
-            bloom.scatter.Override(0.6f);
+            bloom.threshold.Override(0.8f);
+            bloom.intensity.Override(0.35f);
+            bloom.scatter.Override(0.75f);
             bloom.tint.Override(Color.white);
             bloom.highQualityFiltering.Override(true);
 
@@ -747,8 +745,11 @@ public static class Profiles
             vig.color.Override(Build.Hex("3B6660"));
 
             var color = p.Add<ColorAdjustments>(true);
-            color.contrast.Override(15);
-            color.saturation.Override(22);
+            color.contrast.Override(0);
+            color.saturation.Override(14);
+
+            // Soft, wide contact shadows (the sun's shadows are light)
+            AO(p, ScreenSpaceAmbientOcclusionQuality.High, intensity: 1.0f, radius: 0.6f, direct: 0.3f);
 
             var ssr = p.Add<ScreenSpaceReflectionVolumeSettings>(true);
             ssr.mode.Override(ScreenSpaceReflectionVolumeSettings.ReflectionMode.Disabled);
@@ -780,9 +781,20 @@ public static class Profiles
             var color = p.Add<ColorAdjustments>(true);
             color.contrast.Override(14);
             color.saturation.Override(18);
+            AO(p, ScreenSpaceAmbientOcclusionQuality.Medium, intensity: 0.4f, radius: 0.3f, direct: 0.25f);
         });
 
         AssetDatabase.SaveAssets();
+    }
+
+    static void AO(VolumeProfile p, ScreenSpaceAmbientOcclusionQuality quality, float intensity, float radius, float direct)
+    {
+        var ao = p.Add<ScreenSpaceAmbientOcclusionVolumeOverride>(true);
+        ao.mode = ScreenSpaceAmbientOcclusionMode.GTAO;
+        ao.quality = quality;
+        ao.intensity = intensity;
+        ao.radius = radius;
+        ao.directLightingStrength = direct;
     }
 
     // Note: the object thickness is relative to the depth (0.01 = 1% of the
@@ -1474,18 +1486,19 @@ public static class Shots
 
     // Daylight key. Each shot has its own sun so that the light direction
     // can suit the camera (side or three-quarter light rather than light
-    // from behind the camera). Low ambient (SceneLook) and strong shadows
-    // keep the light and shadow sides distinct.
+    // from behind the camera). The strong sky fill (SceneLook) keeps the
+    // shadows light; the low-resolution shadow map (ProjectSettings) gives
+    // them soft edges.
     static Light Sun(Transform parent, float pitch, float yaw)
     {
         var sun = new GameObject("Sun").AddComponent<Light>();
         sun.transform.SetParent(parent, false);
         sun.transform.localRotation = Quaternion.Euler(pitch, yaw, 0);
         sun.type = LightType.Directional;
-        sun.color = global::Build.Hex("FFF4E8");
-        sun.intensity = 1.15f;
+        sun.color = global::Build.Hex("FFEDE4");
+        sun.intensity = 0.75f;
         sun.shadows = LightShadows.Soft;
-        sun.shadowStrength = 0.9f;
+        sun.shadowStrength = 1;
         var data = sun.GetComponent<UniversalAdditionalLightData>() ?? sun.gameObject.AddComponent<UniversalAdditionalLightData>();
         data.softShadowQuality = SoftShadowQuality.High;
         return sun;
