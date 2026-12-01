@@ -43,7 +43,8 @@ unity command script recompile_status --project-path "$P"   # completed にな�
 ```bash
 python3 AgentScripts/textures.py pixel   # ドット絵一式 → Assets/Textures/Pixel/
 python3 AgentScripts/textures.py coin    # コインの表裏 → Assets/Textures/CoinFront.png, CoinBack.png
-python3 AgentScripts/textures.py wet     # 濡れた路面 → WetAlbedo / WetNormal / WetMask
+python3 AgentScripts/textures.py wet     # 濡れた路面 → WetAlbedo / WetNormal / WetMask、NightFade
+python3 AgentScripts/textures.py fade    # 夜の遠景を闇に落とす板のアルファ → NightFade
 python3 AgentScripts/textures.py ice     # 氷の表面 → IceSurface.png
 python3 AgentScripts/textures.py all
 ```

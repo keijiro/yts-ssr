@@ -74,6 +74,7 @@ public static class Build
 
         SetupSSAO(data);
         SetupSSR(data);
+        SetupAfterSSR(data);
         AssetDatabase.SaveAssets();
     }
 
@@ -118,6 +119,30 @@ public static class Build
         EditorUtility.SetDirty(data);
     }
 
+    // Layer drawn after the SSR composite (which comes after the regular
+    // transparent pass). The night shots' far-road darkness lives here so
+    // that it also covers the SSR reflections, which ignore the fog.
+    public const int AfterSSRLayer = 8;
+
+    static void SetupAfterSSR(UniversalRendererData data)
+    {
+        var tags = new SerializedObject(AssetDatabase.LoadMainAssetAtPath("ProjectSettings/TagManager.asset"));
+        tags.FindProperty("layers").GetArrayElementAtIndex(AfterSSRLayer).stringValue = "After SSR";
+        tags.ApplyModifiedPropertiesWithoutUndo();
+
+        var mask = ~(1 << AfterSSRLayer);
+        data.opaqueLayerMask = mask;
+        data.transparentLayerMask = mask;
+
+        var ro = AddFeature<RenderObjects>(data, "After SSR");
+        ro.settings.passTag = "After SSR";
+        ro.settings.Event = RenderPassEvent.AfterRenderingTransparents;
+        ro.settings.filterSettings.RenderQueueType = RenderQueueType.Transparent;
+        ro.settings.filterSettings.LayerMask = 1 << AfterSSRLayer;
+        EditorUtility.SetDirty(ro);
+        EditorUtility.SetDirty(data);
+    }
+
     public static void AudioImport()
     {
         for (var i = 1; i <= 12; i++)
@@ -155,6 +180,7 @@ public static class Build
         Tex("Assets/Textures/WetAlbedo.png", TextureWrapMode.Repeat);
         Tex("Assets/Textures/WetMask.png", TextureWrapMode.Repeat, srgb: false);
         Tex("Assets/Textures/WetNormal.png", TextureWrapMode.Repeat, normal: true);
+        Tex("Assets/Textures/NightFade.png", TextureWrapMode.Clamp, srgb: false);
         Tex("Assets/Textures/IceSurface.png", TextureWrapMode.Repeat);
         Tex("Assets/Textures/ManualPage.png", TextureWrapMode.Clamp);
     }
@@ -458,13 +484,25 @@ public static class Build
         // Wet asphalt (shots 11-12)
         var wet = LitMat("Wet", Color.white, 1);
         wet.SetTexture("_BaseMap", Tex2D("Assets/Textures/WetAlbedo.png"));
-        wet.SetTextureScale("_BaseMap", new Vector2(10, 10));
+        wet.SetTextureScale("_BaseMap", new Vector2(30, 30)); // 4 m tiles on the 120 m floor
         wet.SetTexture("_BumpMap", Tex2D("Assets/Textures/WetNormal.png"));
         wet.SetFloat("_BumpScale", 1);
         wet.SetTexture("_MetallicGlossMap", Tex2D("Assets/Textures/WetMask.png"));
         wet.SetFloat("_SmoothnessTextureChannel", 0);
         Finish(wet);
         Finish(LitMat("NightBlock", Hex("2F4651"), 0.4f));
+
+        // Darkness over the far road. SSR (After Opaque) is composited after
+        // the fog, so the puddles would keep sparkling up to the horizon.
+        // This transparent overlay is drawn after SSR (AfterSSRLayer) and
+        // hides them.
+        var dark = MatAsset("NightFade", Unlit);
+        dark.SetTexture("_BaseMap", Tex2D("Assets/Textures/NightFade.png"));
+        dark.SetColor("_BaseColor", NightBackground);
+        dark.SetFloat("_Surface", 1);
+        dark.SetFloat("_Blend", 0);
+        BaseShaderGUI.SetMaterialKeywords(dark);
+        EditorUtility.SetDirty(dark);
 
         // Neon (unlit HDR colors)
         Neon("NeonPink", Hex("FF4FA0"), 5);
@@ -486,6 +524,9 @@ public static class Build
             PixelMat("PixelReflect" + name, path, new Color(0.62f, 0.8f, 1.0f, 0.55f), name == "Cat" ? 8 : 1);
         }
     }
+
+    // Fog, background, and far-road darkness of the night shots
+    public static readonly Color NightBackground = new Color(0.004f, 0.008f, 0.01f);
 
     static Texture2D Tex2D(string path) => AssetDatabase.LoadAssetAtPath<Texture2D>(path);
 
@@ -1410,12 +1451,18 @@ public static class Shots
             AmbientSky = new Color(0.035f, 0.06f, 0.08f),
             AmbientEquator = new Color(0.025f, 0.04f, 0.05f),
             AmbientGround = new Color(0.01f, 0.015f, 0.02f),
+            // The road fades into the dark well before its edge
             Fog = true,
-            FogColor = new Color(0.03f, 0.07f, 0.09f),
-            FogStart = 6,
-            FogEnd = 26
+            FogColor = global::Build.NightBackground,
+            FogStart = 8,
+            FogEnd = 20
         };
-        global::Build.Floor(s.transform, "Wet", 40);
+        global::Build.Floor(s.transform, "Wet", 120);
+        var fade = global::Build.Floor(s.transform, "NightFade", 120);
+        fade.name = "Far Darkness";
+        fade.gameObject.layer = global::Build.AfterSSRLayer;
+        fade.localPosition = Vector3.up * 0.01f;
+        fade.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
         ShotVolume(s.transform, "Night");
 
         // Key: a street light high on the left. A narrow cone makes a pool of
@@ -1497,7 +1544,7 @@ public static class Shots
         global::Build.Ball(s.transform, "NightBlock", new Vector3(1.6f, 0, -0.9f), 0.4f);
 
         var cam = NewCamera(s.transform, "Camera", 34);
-        cam.backgroundColor = new Color(0.03f, 0.07f, 0.09f);
+        cam.backgroundColor = global::Build.NightBackground;
         s.Camera = cam;
         var rig = Anim<OrbitCamera>(s.transform, "Camera Rig");
         rig.Targets = new[] { cam.transform };

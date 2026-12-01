@@ -434,6 +434,19 @@ def wet():
     save(Image.fromarray(mask, 'RGBA'), os.path.join(TEX, 'WetMask.png'))
 
 
+# Darkness over the far road (shots 11-12): alpha rises with the distance
+# from the center of the 120 m floor, so the road fades into the night even
+# where SSR (composited after the fog) would light it up.
+def night_fade():
+    N, size = 512, 120.0
+    c = (np.arange(N) + 0.5) / N - 0.5
+    r = np.hypot(*np.meshgrid(c, c)) * size
+    alpha = smoothstep(5.5, 12.0, r)
+    out = np.ones((N, N, 4), np.float32)
+    out[..., 3] = alpha
+    save(Image.fromarray(np.uint8(out * 255 + 0.5), 'RGBA'), os.path.join(TEX, 'NightFade.png'))
+
+
 # ---------------------------------------------------------------------------
 # Frosted ice (albedo + alpha for the transparent ice floor)
 # ---------------------------------------------------------------------------
@@ -471,6 +484,8 @@ def main():
         coin()
     if what in ('wet', 'all'):
         wet()
+    if what in ('wet', 'fade', 'all'):
+        night_fade()
     if what in ('ice', 'all'):
         ice_surface()
 

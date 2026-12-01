@@ -63,7 +63,7 @@ Sequencer (LateUpdate)
 
 ## SSR の設定（Build.cs の `Profiles`）
 
-- レンダラー 0（Default）: SSAO と SSR（`afterOpaque = true`）。SSAO の設定は URP 17.7 ではボリューム（`ScreenSpaceAmbientOcclusionVolumeOverride`）からしか読まれません（フィーチャー側の設定は無視される）。昼の `Base` は GTAO（High、強さ 1.0、半径 0.6、直接光への影響 0.3）、`Night` は URP の既定値（GTAO Medium、0.4、0.3、0.25）を明示しています。レンダラー 1（Plain）: フィーチャーなし（ドット絵のカメラ用）。どちらも Forward+。
+- レンダラー 0（Default）: SSAO と SSR（`afterOpaque = true`）、Render Objects「After SSR」（レイヤー 8 `After SSR` の半透明を `AfterRenderingTransparents` で描く。Forward では SSR の合成が `BeforeRenderingTransparents + 25` で、通常の半透明より後になるため。通常のパスはこのレイヤーを除外）。SSAO の設定は URP 17.7 ではボリューム（`ScreenSpaceAmbientOcclusionVolumeOverride`）からしか読まれません（フィーチャー側の設定は無視される）。昼の `Base` は GTAO（High、強さ 1.0、半径 0.6、直接光への影響 0.3）、`Night` は URP の既定値（GTAO Medium、0.4、0.3、0.25）を明示しています。レンダラー 1（Plain）: フィーチャーなし（ドット絵のカメラ用）。どちらも Forward+。
 - ボリューム: グローバルの `Base` プロファイルで SSR を無効にし、SSR を使うショットだけ、子の Volume（優先度 10）で有効にします。
 
 | プロファイル | 使うショット | 主な値 |
