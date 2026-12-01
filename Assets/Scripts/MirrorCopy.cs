@@ -25,6 +25,11 @@ public sealed class MirrorCopy : TimeAnimator
     [field:SerializeField] public float BackDuration { get; set; } = 0.8f;
     [field:SerializeField] public float HopHeight { get; set; } = 0.12f;
 
+    // Sinks during the first half of the flip (keeps the squashed copy
+    // under the floor surface) and rises back while sliding under the
+    // original
+    [field:SerializeField] public float SinkDepth { get; set; }
+
     public override void Evaluate(float time)
     {
         Source?.Evaluate(time);
@@ -38,11 +43,15 @@ public sealed class MirrorCopy : TimeAnimator
         var b = Ease.Smoother((time - BackStart) / BackDuration);
         var flip = 1 - 2 * f;
 
+        // The sink leads the flip: fully down by the time the copy is flat
+        var k = Ease.Smoother((time - FlipStart) / (FlipDuration * 0.5f));
+
         // Small hops while sliding (sells the "moving copy")
         var hop = HopHeight * (Arc((time - OutStart) / OutDuration) +
                                Arc((time - BackStart) / BackDuration));
 
-        var offset = SideOffset * (o - b) + DepthOffset * (1 - o);
+        var offset = SideOffset * (o - b) + DepthOffset * (1 - o) +
+                     Vector3.down * (SinkDepth * (k - b));
 
         var p = Original.position;
         var y = FloorY + flip * (p.y - FloorY + hop);

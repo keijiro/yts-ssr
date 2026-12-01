@@ -17,6 +17,11 @@ public sealed class CharacterIdle : TimeAnimator
     [field:SerializeField] public float LeanAngle { get; set; }
     [field:SerializeField] public float LeanSwing { get; set; }
 
+    // Half the width of the feet. The tilt rolls the body about the root,
+    // which sinks one foot into the floor; this lifts the root to keep that
+    // foot on the floor (0 = no lift).
+    [field:SerializeField] public float FootSpan { get; set; }
+
     public override void Evaluate(float time)
     {
         var yaw = Yaw + SwayAngle * Mathf.Sin(2 * Mathf.PI * SwayRate * time);
@@ -25,7 +30,8 @@ public sealed class CharacterIdle : TimeAnimator
         var breath = Mathf.Sin(2 * Mathf.PI * BreathRate * time);
         var sy = 1 + BreathAmount * breath;
 
-        Target.localPosition = Position;
+        var lift = FootSpan * Mathf.Abs(Mathf.Sin(tilt * Mathf.Deg2Rad));
+        Target.localPosition = Position + Vector3.up * lift;
         Target.localRotation = Quaternion.Euler(0, yaw, 0) * Quaternion.Euler(lean, 0, tilt);
         Target.localScale = new Vector3(1 / Mathf.Sqrt(sy), sy, 1 / Mathf.Sqrt(sy));
     }

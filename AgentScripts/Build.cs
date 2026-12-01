@@ -1076,6 +1076,9 @@ public static class Shots
 
         var idle = Idle(s.transform, c.Character, Vector3.zero, 180);
         idle.SwayAngle = 7;
+        // The tilt sinks a foot about 1 cm into the ice, and the flipped copy
+        // mirrors it as a foot poking up through the surface
+        idle.FootSpan = 0.115f;
 
         var copy = global::Build.BuildCharacter("Character Copy");
         copy.SetParent(s.transform, false);
@@ -1091,6 +1094,7 @@ public static class Shots
         mc.OutStart = 0.5f; mc.OutDuration = 0.6f;
         mc.FlipStart = 1.6f; mc.FlipDuration = 0.8f;
         mc.BackStart = 2.6f; mc.BackDuration = 0.8f;
+        mc.SinkDepth = 0.2f;
     }
 
     // 3. A pixel art side-scroller with a flipped sprite on the ice
