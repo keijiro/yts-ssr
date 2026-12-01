@@ -1,0 +1,23 @@
+{
+  "dependencies": {
+    "com.unity.cloud.gltfast": "6.21.0",
+    "com.unity.inputsystem": "6.7.0",
+    "com.unity.pipeline": "1.0.0",
+    "com.unity.recorder": "5.1.8",
+    "com.unity.render-pipelines.universal": "17.7.0",
+    "jp.keijiro.klutter-tools": "2.6.0",
+    "com.unity.modules.localizationruntime": "1.0.0",
+    "com.unity.modules.smartstrings": "1.0.0",
+    "com.unity.modules.spritemask": "1.0.0",
+    "com.unity.modules.uielements": "1.0.0"
+  },
+  "scopedRegistries": [
+    {
+      "name": "Keijiro",
+      "url": "https://registry.npmjs.com",
+      "scopes": [
+        "jp.keijiro"
+      ]
+    }
+  ]
+}

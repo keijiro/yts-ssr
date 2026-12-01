@@ -1,0 +1,52 @@
+/* Layout reference: 2160 x 2160 panel pixels */
+
+.screen {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(0, 0, 0);
+    overflow: hidden;
+}
+
+.view {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    -unity-background-scale-mode: stretch-to-fill;
+}
+
+.markers {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.caption-band {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 66.5%;
+    height: 17%;
+    background-color: rgba(0, 0, 0, 0.6);
+    justify-content: center;
+    align-items: center;
+}
+
+.caption-line {
+    font-size: 96px;
+    color: rgb(255, 255, 255);
+    margin: 0;
+    padding: 0;
+    -unity-font: url("project://database/Assets/Fonts/ShipporiMincho-Medium.ttf");
+    -unity-text-align: middle-center;
+}
+
+.caption-line-second {
+    margin-top: 40px;
+}
