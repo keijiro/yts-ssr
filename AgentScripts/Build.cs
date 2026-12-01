@@ -767,7 +767,7 @@ public static class Profiles
         // (under the chin, between the legs). Otherwise the head's reflection
         // floats apart from the body. A light blur smooths out the streaks
         // that this leaves.
-        Create("SSR", p => SSR(p, strength: 0.72f, minSmooth: 0.7f, fadeStart: 0.85f, rough: true, thickness: 0.04f,
+        Create("SSR", p => SSR(p, strength: 0.72f, minSmooth: 0.7f, fadeStart: 0.85f, rough: true, thickness: 0.025f,
                                fineThickness: 1, roughScale: -1));
 
         // Coin over a mirror floor

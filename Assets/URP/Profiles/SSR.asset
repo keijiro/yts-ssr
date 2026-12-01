@@ -92,7 +92,7 @@ MonoBehaviour:
     m_Value: 256
   objectThickness:
     m_OverrideState: 1
-    m_Value: 0.04
+    m_Value: 0.025
   temporalFiltering:
     m_OverrideState: 1
     m_Value: 0
