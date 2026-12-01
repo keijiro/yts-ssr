@@ -932,6 +932,10 @@ public static class Shots
         rdata.renderPostProcessing = false;
         rdata.dithering = false;
         s.Mirror.ReflectionCamera = reflection;
+        // The character's self shadows (under the chin) stepped through the
+        // shadow map texels in the reflection as it moved. SSAO still grounds
+        // the head on the body. Its floor shadow is outside the glass.
+        s.Mirror.ShadowlessInReflection = c.Character.GetComponentsInChildren<Renderer>();
 
         var rig = Anim<OrbitCamera>(s.transform, "Camera Rig");
         rig.Targets = new[] { cam.transform };

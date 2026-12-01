@@ -57,6 +57,7 @@ public sealed class ShotContext
     public Compositor Compositor;
     public Material CompositeMaterial;
     public Vector2Int ScreenSize;
+    public readonly MsaaTarget MsaaTarget = new MsaaTarget();
 }
 
 // A shot is one paragraph of the script: a narration clip, its captions,

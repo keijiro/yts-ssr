@@ -62,6 +62,7 @@ public sealed class Sequencer : MonoBehaviour
     void OnDisable()
     {
         if (_shots != null) foreach (var s in _shots) if (s != null) s.ReleaseResources();
+        _context.MsaaTarget.Dispose();
         if (_composite != null) DestroyImmediate(_composite);
         (_shots, _composite) = (null, null);
     }

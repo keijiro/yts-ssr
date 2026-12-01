@@ -30,7 +30,8 @@ public sealed class LiveShot : Shot
         _view ??= new ViewRenderer();
         _view.FilterMode = pixel ? FilterMode.Point : FilterMode.Bilinear;
         _view.Render(Camera, size, SceneTime(time), EvaluateScene,
-                     Mirror != null ? Mirror.RenderReflection : null);
+                     Mirror != null ? Mirror.RenderReflection : null,
+                     context.MsaaTarget);
 
         var param = CompositeParams.Default;
         if (Director != null)
