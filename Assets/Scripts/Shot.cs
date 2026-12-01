@@ -24,11 +24,11 @@ public struct Caption
 [Serializable]
 public sealed class SceneLook
 {
-    public Color AmbientSky = new Color(0.70f, 0.68f, 0.80f);
-    public Color AmbientEquator = new Color(0.75f, 0.68f, 0.78f);
-    public Color AmbientGround = new Color(0.54f, 0.47f, 0.65f);
+    public Color AmbientSky = new Color(0.66f, 0.79f, 0.78f);
+    public Color AmbientEquator = new Color(0.70f, 0.79f, 0.75f);
+    public Color AmbientGround = new Color(0.45f, 0.61f, 0.60f);
     public bool Fog = true;
-    public Color FogColor = new Color(0.90f, 0.84f, 0.94f);
+    public Color FogColor = new Color(0.85f, 0.94f, 0.91f);
     public float FogStart = 9;
     public float FogEnd = 34;
 

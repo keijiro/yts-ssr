@@ -234,9 +234,9 @@ def dither_band(img, y0, y1, c0, c1):
 
 def sky():
     W, H = 144, 144
-    img = Image.new('RGBA', (W, H), hexrgb('CDBDF0'))
-    bands = [(0, 26, 'C8B6EE', 'D6C6F3'), (26, 50, 'D6C6F3', 'E6D6F6'),
-             (50, 74, 'E6D6F6', 'F6DCEC')]
+    img = Image.new('RGBA', (W, H), hexrgb('C2E8DD'))
+    bands = [(0, 26, 'BCE6DA', 'CBEDE2'), (26, 50, 'CBEDE2', 'DCF4EA'),
+             (50, 74, 'DCF4EA', 'F5F2DA')]
     for y0, y1, c0, c1 in bands:
         dither_band(img, y0, y1, hexrgb(c0), hexrgb(c1))
     # Sparkles
@@ -248,7 +248,7 @@ def sky():
 def hills():
     W, H = 144, 30
     img = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    far, near, rim = hexrgb('DCCBF2'), hexrgb('C9B3EA'), hexrgb('EDE2FA')
+    far, near, rim = hexrgb('BFE4D2'), hexrgb('A3D6C0'), hexrgb('E0F4EA')
     for x in range(W):
         y_far = 12 + 5 * np.sin(x * 0.07 + 1.0) + 3 * np.sin(x * 0.19)
         y_near = 19 + 4 * np.sin(x * 0.11 + 2.5) + 2 * np.sin(x * 0.31)
@@ -270,7 +270,7 @@ def cloud(w, h, blobs):
     for (cx, cy, r) in blobs:
         inside |= (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r
     inside[h - 2:, :] &= False
-    base, shade, line = hexrgb('FFFFFF'), hexrgb('EEE4FA'), hexrgb('D8C8F0')
+    base, shade, line = hexrgb('FFFFFF'), hexrgb('E4F4EE'), hexrgb('C2E2D6')
     for y in range(h):
         for x in range(w):
             if inside[y, x]:

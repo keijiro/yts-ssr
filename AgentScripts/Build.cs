@@ -371,7 +371,7 @@ public static class Build
 
     public static readonly Dictionary<string, Color> Palette = new Dictionary<string, Color>
     {
-        { "Floor",  Hex("DDCEF0") },
+        { "Floor",  Hex("D0ECE2") },
         { "Yellow", Hex("FAD46A") },
         { "Pink",   Hex("F79EB6") },
         { "Blue",   Hex("8FB3F5") },
@@ -379,11 +379,11 @@ public static class Build
         { "Green",  Hex("A2DEA5") },
         { "Peach",  Hex("FBBE98") },
         { "Mint",   Hex("98E0D4") },
-        { "White",  Hex("F7F2FA") },
+        { "White",  Hex("F5FAF8") },
         { "Gold",   Hex("F4C766") },
     };
 
-    public static readonly Color Background = Hex("E6D6F0");
+    public static readonly Color Background = Hex("D9F0E8");
 
     public static Color Hex(string hex)
     {
@@ -429,10 +429,10 @@ public static class Build
             Finish(LitMat(kv.Key, kv.Value, kv.Key == "Floor" ? 0.15f : 0.32f));
 
         // Polished floor of the SSR shots (SSR composites over it)
-        Finish(LitMat("FloorGloss", Hex("9481BC"), 0.96f));
+        Finish(LitMat("FloorGloss", Hex("6FB0A5"), 0.96f));
 
         // Mirror floor of the coin shot
-        Finish(LitMat("FloorMirror", Hex("4A3F6B"), 0.97f));
+        Finish(LitMat("FloorMirror", Hex("2D5957"), 0.97f));
 
         // Ice (shot 2): transparent frosted surface over a deep blue bottom
         var ice = LitMat("Ice", Hex("E4F6FF"), 0.94f);
@@ -461,7 +461,7 @@ public static class Build
         wet.SetTexture("_MetallicGlossMap", Tex2D("Assets/Textures/WetMask.png"));
         wet.SetFloat("_SmoothnessTextureChannel", 0);
         Finish(wet);
-        Finish(LitMat("NightBlock", Hex("3A3456"), 0.4f));
+        Finish(LitMat("NightBlock", Hex("2F4651"), 0.4f));
 
         // Neon (unlit HDR colors)
         Neon("NeonPink", Hex("FF4FA0"), 3);
@@ -755,7 +755,7 @@ public static class Profiles
             var vig = p.Add<Vignette>(true);
             vig.intensity.Override(0.16f);
             vig.smoothness.Override(0.5f);
-            vig.color.Override(Build.Hex("5A4670"));
+            vig.color.Override(Build.Hex("3B6660"));
 
             var color = p.Add<ColorAdjustments>(true);
             color.contrast.Override(6);
@@ -906,7 +906,7 @@ public static class Shots
 
         var cam = NewCamera(s.transform, "Camera", 30);
         s.Camera = cam;
-        s.Mirror = Vanity(s.transform, new Vector3(0, 0, 0.95f));
+        s.Mirror = Vanity(s.transform, new Vector3(0, 0, 0.95f), 0.8f, 0.25f);
         var reflection = NewCamera(s.transform, "Mirror Camera", 30);
         var rdata = reflection.GetUniversalAdditionalCameraData();
         rdata.renderPostProcessing = false;
@@ -917,40 +917,44 @@ public static class Shots
         rig.Targets = new[] { cam.transform };
         // From the right front: the character's back on the left, its face
         // in the mirror on the right
-        rig.Pivot = new Vector3(-0.12f, 0.86f, 0.75f);
-        rig.Distance = 2.9f; rig.Pitch = 9; rig.Yaw = -36; rig.YawSpeed = 1.6f; rig.PushIn = 0.05f;
+        rig.Pivot = new Vector3(-0.12f, 0.7f, 0.7f);
+        rig.Distance = 2.8f; rig.Pitch = 11; rig.Yaw = -36; rig.YawSpeed = 1.6f; rig.PushIn = 0.05f; rig.PitchOffset = 3.5f;
         cam.fieldOfView = 34;
 
-        var idle = Idle(s.transform, c.Character, new Vector3(-0.42f, 0, 0.32f), 31);
+        var idle = Idle(s.transform, c.Character, new Vector3(-0.42f, 0, 0.2f), 28);
         idle.LeanAngle = 9; idle.LeanSwing = 3;
         idle.TiltAngle = 9; idle.TiltRate = 0.35f;
         idle.SwayAngle = 10; idle.SwayRate = 0.2f;
     }
 
-    // Dressing table with an oval mirror. Returns the mirror glass.
-    static PlanarMirror Vanity(Transform parent, Vector3 position)
+    // Dressing table with an oval mirror. Returns the mirror glass. A low
+    // cabinet keeps the mirror's lower edge down, so the reflection shows the
+    // character's body as well as its head.
+    static PlanarMirror Vanity(Transform parent, Vector3 position, float scale, float height)
     {
         var v = new GameObject("Vanity").transform;
         v.SetParent(parent, false);
         v.localPosition = position;
+        v.localScale = Vector3.one * scale;
 
         var cabinet = Part(v, "Cabinet", "Slab", "Pink");
-        cabinet.localPosition = new Vector3(0, 0.29f, 0.05f);
-        cabinet.localScale = new Vector3(1.25f, 0.58f, 0.5f);
+        cabinet.localPosition = new Vector3(0, height * 0.5f, 0.05f);
+        cabinet.localScale = new Vector3(1.25f, height, 0.5f);
         for (var i = -1; i <= 1; i += 2)
         {
             var drawer = Part(v, "Drawer", "Slab", "Peach");
-            drawer.localPosition = new Vector3(i * 0.31f, 0.3f, -0.205f);
-            drawer.localScale = new Vector3(0.54f, 0.4f, 0.03f);
+            drawer.localPosition = new Vector3(i * 0.31f, height * 0.52f, -0.205f);
+            drawer.localScale = new Vector3(0.54f, height * 0.69f, 0.03f);
             var knob = Part(v, "Knob", "Ball", "Yellow");
-            knob.localPosition = new Vector3(i * 0.31f, 0.3f, -0.235f);
+            knob.localPosition = new Vector3(i * 0.31f, height * 0.52f, -0.235f);
             knob.localScale = Vector3.one * 0.075f;
         }
         var top = Part(v, "Top", "Slab", "White");
-        top.localPosition = new Vector3(0, 0.605f, 0.05f);
+        top.localPosition = new Vector3(0, height + 0.025f, 0.05f);
         top.localScale = new Vector3(1.35f, 0.05f, 0.56f);
 
-        var center = new Vector3(0, 1.12f, 0.14f);
+        var surface = height + 0.05f;
+        var center = new Vector3(0, surface + 0.53f, 0.14f);
         var frame = Part(v, "Frame", "Ring", "White");
         frame.localPosition = center;
         frame.localScale = new Vector3(0.42f, 0.54f, 0.6f);
@@ -966,13 +970,13 @@ public static class Shots
         for (var i = -1; i <= 1; i += 2)
         {
             var post = Part(v, "Post", "Pole", "White");
-            post.localPosition = new Vector3(i * 0.5f, 0.63f + 0.27f, center.z);
+            post.localPosition = new Vector3(i * 0.5f, surface + 0.27f, center.z);
             post.localScale = new Vector3(1, 0.54f, 1);
             var arm = Part(v, "Arm", "Slab", "White");
             arm.localPosition = new Vector3(i * 0.455f, center.y - 0.25f, center.z);
             arm.localScale = new Vector3(0.1f, 0.05f, 0.05f);
             var finial = Part(v, "Finial", "Ball", "Yellow");
-            finial.localPosition = new Vector3(i * 0.5f, 0.63f + 0.56f, center.z);
+            finial.localPosition = new Vector3(i * 0.5f, surface + 0.56f, center.z);
             finial.localScale = Vector3.one * 0.1f;
         }
 
@@ -1038,7 +1042,7 @@ public static class Shots
         cam.nearClipPlane = 1;
         cam.farClipPlane = 300;
         cam.allowMSAA = false;
-        cam.backgroundColor = global::Build.Hex("C8B6EE");
+        cam.backgroundColor = global::Build.Hex("BCE6DA");
         var data = cam.GetUniversalAdditionalCameraData();
         data.renderPostProcessing = false;
         data.dithering = false;
@@ -1363,11 +1367,11 @@ public static class Shots
         s.Shared = new[] { c.Character.gameObject };
         s.Look = new SceneLook
         {
-            AmbientSky = new Color(0.11f, 0.10f, 0.20f),
-            AmbientEquator = new Color(0.09f, 0.07f, 0.15f),
-            AmbientGround = new Color(0.04f, 0.03f, 0.07f),
+            AmbientSky = new Color(0.07f, 0.13f, 0.17f),
+            AmbientEquator = new Color(0.06f, 0.10f, 0.12f),
+            AmbientGround = new Color(0.03f, 0.05f, 0.06f),
             Fog = true,
-            FogColor = new Color(0.05f, 0.04f, 0.11f),
+            FogColor = new Color(0.03f, 0.07f, 0.09f),
             FogStart = 6,
             FogEnd = 26
         };
@@ -1377,18 +1381,18 @@ public static class Shots
         var moon = new GameObject("Moon").AddComponent<Light>();
         moon.transform.SetParent(s.transform, false);
         moon.type = LightType.Directional;
-        moon.color = new Color(0.6f, 0.66f, 1.0f);
+        moon.color = new Color(0.62f, 0.82f, 1.0f);
         moon.intensity = 0.38f;
         moon.shadows = LightShadows.Soft;
         moon.shadowStrength = 0.7f;
         moon.transform.localRotation = Quaternion.Euler(32, 25, 0);
 
-        // Soft lavender key light on the character from the camera side
-        PointLight(s.transform, new Vector3(0.9f, 1.7f, -1.9f), new Color(1.0f, 0.86f, 0.95f), 2.4f, 6);
+        // Soft warm key light on the character from the camera side
+        PointLight(s.transform, new Vector3(0.9f, 1.7f, -1.9f), new Color(1.0f, 0.9f, 0.86f), 2.4f, 6);
 
         // Neon pillars on an arc behind the character
-        var neon = new[] { "NeonPink", "NeonCyan", "NeonPurple", "NeonCyan", "NeonPink", "NeonPurple", "NeonCyan" };
-        var colors = new[] { "FF4FA0", "3FE4FF", "A070FF", "3FE4FF", "FF4FA0", "A070FF", "3FE4FF" };
+        var neon = new[] { "NeonPink", "NeonCyan", "NeonYellow", "NeonCyan", "NeonPink", "NeonYellow", "NeonCyan" };
+        var colors = new[] { "FF4FA0", "3FE4FF", "FFD45A", "3FE4FF", "FF4FA0", "FFD45A", "3FE4FF" };
         for (var i = 0; i < neon.Length; i++)
         {
             var a = -72 + i * 24f;
@@ -1434,7 +1438,7 @@ public static class Shots
         global::Build.Ball(s.transform, "NightBlock", new Vector3(1.6f, 0, -0.9f), 0.4f);
 
         var cam = NewCamera(s.transform, "Camera", 34);
-        cam.backgroundColor = new Color(0.05f, 0.04f, 0.11f);
+        cam.backgroundColor = new Color(0.03f, 0.07f, 0.09f);
         s.Camera = cam;
         var rig = Anim<OrbitCamera>(s.transform, "Camera Rig");
         rig.Targets = new[] { cam.transform };
